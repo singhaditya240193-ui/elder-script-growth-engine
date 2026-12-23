@@ -27,14 +27,13 @@ jobs:
           import os
           import sys
           import json
-          import re
           import urllib.parse
           import urllib.request
           import urllib.error
 
           print("Starting YouTube OAuth diagnostics...")
 
-          # 1. Read GitHub secrets
+          # STEP 1: Read credentials
           client_id = os.environ.get("YT_CLIENT_ID", "").strip()
           client_secret = os.environ.get("YT_CLIENT_SECRET", "").strip()
           refresh_token = os.environ.get("YT_REFRESH_TOKEN", "").strip()
@@ -44,15 +43,27 @@ jobs:
               sys.exit(1)
 
           print("All three GitHub secrets detected.")
-          print("Client ID length:", len(client_id))
-          print("Client ID format valid:", bool(re.fullmatch(
-              r"\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com",
-              client_id
-          )))
-          print("Client secret length:", len(client_secret))
-          print("Refresh token length:", len(refresh_token))
 
-          # 2. Exchange refresh token for access token
+          # STEP 2: Diagnose Client ID structure
+          prefix = client_id.split("-", 1)[0]
+
+          print("Client ID length:", len(client_id))
+          print("Client ID starts with digits:", prefix.isdigit())
+          print(
+              "Client ID has expected suffix:",
+              client_id.endswith(".apps.googleusercontent.com")
+          )
+          print(
+              "Client ID contains whitespace:",
+              any(character.isspace() for character in client_id)
+          )
+          print("Client ID is ASCII:", client_id.isascii())
+          print("Client ID hyphen count:", client_id.count("-"))
+
+          print("Client Secret length:", len(client_secret))
+          print("Refresh Token length:", len(refresh_token))
+
+          # STEP 3: Exchange refresh token
           token_url = "https://oauth2.googleapis.com/token"
 
           payload = urllib.parse.urlencode({
@@ -62,7 +73,7 @@ jobs:
               "grant_type": "refresh_token"
           }).encode("utf-8")
 
-          request = urllib.request.Request(
+          token_request = urllib.request.Request(
               token_url,
               data=payload,
               headers={
@@ -72,37 +83,57 @@ jobs:
           )
 
           try:
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  token_data = json.loads(response.read().decode("utf-8"))
+              with urllib.request.urlopen(
+                  token_request,
+                  timeout=30
+              ) as response:
+                  token_data = json.loads(
+                      response.read().decode("utf-8")
+                  )
 
           except urllib.error.HTTPError as error:
               print("GOOGLE TOKEN EXCHANGE FAILED.")
               print("HTTP status:", error.code)
 
               try:
-                  error_data = json.loads(error.read().decode("utf-8"))
-                  print("Google error:", error_data.get("error", "unknown"))
-                  print("Description:", error_data.get(
-                      "error_description", "No description"
-                  ))
+                  error_data = json.loads(
+                      error.read().decode("utf-8")
+                  )
+
+                  print(
+                      "Google error:",
+                      error_data.get("error", "unknown")
+                  )
+
+                  print(
+                      "Description:",
+                      error_data.get(
+                          "error_description",
+                          "No description"
+                      )
+                  )
+
               except Exception:
-                  print("Google returned an unreadable error response.")
+                  print("Unable to parse Google error response.")
 
               sys.exit(1)
 
           except Exception as error:
-              print("Unexpected token exchange error:", type(error).__name__)
+              print(
+                  "Unexpected error:",
+                  type(error).__name__
+              )
               sys.exit(1)
 
           access_token = token_data.get("access_token")
 
           if not access_token:
-              print("ERROR: Google returned no access token.")
+              print("ERROR: No access token returned.")
               sys.exit(1)
 
-          print("SUCCESS: Google OAuth refresh completed.")
+          print("GOOGLE OAUTH REFRESH SUCCESSFUL.")
 
-          # 3. Verify YouTube channel
+          # STEP 4: Verify YouTube channel
           api_url = (
               "https://www.googleapis.com/youtube/v3/channels"
               "?part=snippet&mine=true"
@@ -117,7 +148,8 @@ jobs:
 
           try:
               with urllib.request.urlopen(
-                  api_request, timeout=30
+                  api_request,
+                  timeout=30
               ) as response:
                   channel_data = json.loads(
                       response.read().decode("utf-8")
@@ -132,15 +164,18 @@ jobs:
           channels = channel_data.get("items", [])
 
           if not channels:
-              print("ERROR: No YouTube channel found for this account.")
+              print("No YouTube channel found.")
               sys.exit(1)
 
           for channel in channels:
-              print("YouTube channel:", channel["snippet"]["title"])
+              print(
+                  "Authenticated channel:",
+                  channel["snippet"]["title"]
+              )
               print("Channel ID:", channel["id"])
 
-          print("--------------------------------")
-          print("YOUTUBE OAUTH VERIFICATION SUCCESSFUL.")
-          print("--------------------------------")
+          print("================================")
+          print("YOUTUBE OAUTH VERIFICATION SUCCESSFUL")
+          print("================================")
 
           PY
