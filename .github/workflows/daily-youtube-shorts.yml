@@ -41,13 +41,13 @@ jobs:
               sys.exit(1)
 
           print("GitHub secrets detected.")
-print("Client ID length:", len(os.environ["YT_CLIENT_ID"]))
+          print("Client ID length:", len(os.environ["YT_CLIENT_ID"]))
 
-print("Client ID ending:", os.environ["YT_CLIENT_ID"][-20:])
+          print("Client ID ending:", os.environ["YT_CLIENT_ID"][-20:])
 
-print("Client Secret length:", len(os.environ["YT_CLIENT_SECRET"]))
+          print("Client Secret length:", len(os.environ["YT_CLIENT_SECRET"]))
 
-print("Refresh Token length:", len(os.environ["YT_REFRESH_TOKEN"]))
+          print("Refresh Token length:", len(os.environ["YT_REFRESH_TOKEN"]))
           data = urllib.parse.urlencode({
               "client_id": os.environ["YT_CLIENT_ID"],
               "client_secret": os.environ["YT_CLIENT_SECRET"],
