@@ -1,0 +1,96 @@
+
+name: Daily YouTube Shorts Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Select operation"
+        required: true
+        type: choice
+        options:
+          - verify_oauth
+
+jobs:
+  verify-youtube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify YouTube OAuth
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import json
+          import urllib.parse
+          import urllib.request
+          import urllib.error
+
+          required = [
+              "YT_CLIENT_ID",
+              "YT_CLIENT_SECRET",
+              "YT_REFRESH_TOKEN"
+          ]
+
+          missing = [x for x in required if not os.getenv(x)]
+          if missing:
+              print("Missing GitHub Secrets:", ", ".join(missing))
+              sys.exit(1)
+
+          print("GitHub secrets detected.")
+
+          data = urllib.parse.urlencode({
+              "client_id": os.environ["YT_CLIENT_ID"],
+              "client_secret": os.environ["YT_CLIENT_SECRET"],
+              "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+              "grant_type": "refresh_token"
+          }).encode()
+
+          req = urllib.request.Request(
+              "https://oauth2.googleapis.com/token",
+              data=data,
+              headers={"Content-Type": "application/x-www-form-urlencoded"}
+          )
+
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  tokens = json.loads(response.read())
+          except urllib.error.HTTPError as e:
+              print("Google token exchange failed. HTTP:", e.code)
+              print(e.read().decode()[:1000])
+              sys.exit(1)
+
+          access_token = tokens.get("access_token")
+          if not access_token:
+              print("Google did not return an access token.")
+              sys.exit(1)
+
+          print("Google OAuth refresh successful.")
+
+          api = urllib.request.Request(
+              "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+              headers={"Authorization": "Bearer " + access_token}
+          )
+
+          try:
+              with urllib.request.urlopen(api, timeout=30) as response:
+                  result = json.loads(response.read())
+          except urllib.error.HTTPError as e:
+              print("YouTube API request failed. HTTP:", e.code)
+              print(e.read().decode()[:1000])
+              sys.exit(1)
+
+          channels = result.get("items", [])
+          if not channels:
+              print("No YouTube channel returned for this account.")
+              sys.exit(1)
+
+          for channel in channels:
+              print("Authenticated channel:", channel["snippet"]["title"])
+              print("Channel ID:", channel["id"])
+
+          print("YOUTUBE OAUTH VERIFICATION SUCCESSFUL.")
+          PY
