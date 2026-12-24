@@ -1,0 +1,9 @@
+[
+  {
+    "id": "test-lantern",
+    "hook": "The lantern that refused to shine",
+    "script": "An old lantern waited on a shelf, sure that it was too small to matter. Then one night the whole village went dark. A child lifted it down and lit the wick. It could not light the valley. It only lit the next step. And one step at a time, everyone walked home.",
+    "voice": "en-IN-PrabhatNeural",
+    "rate": "-5%"
+  }
+]

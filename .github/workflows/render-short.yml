@@ -1,0 +1,42 @@
+name: Render Short (no publishing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Item id from content/queue.json (blank = first)"
+        required: false
+  push:
+    branches: [engine-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts faster-whisper
+          npm install --no-save gsap@3 hyperframes@0.9.70
+          npx hyperframes browser ensure
+      - name: Render
+        env:
+          ITEM_ID: ${{ inputs.id }}
+        run: python engine/make.py "$ITEM_ID"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: short
+          path: out/*.mp4
+          retention-days: 7
