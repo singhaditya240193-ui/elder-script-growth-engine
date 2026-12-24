@@ -29,7 +29,11 @@ def narrate(item, dest):
 def transcribe(path):
     from faster_whisper import WhisperModel
     model = WhisperModel(os.environ.get("WHISPER_MODEL", "base"), compute_type="int8")
-    segments, _ = model.transcribe(str(path), word_timestamps=True)
+    import numpy as np
+    # Decode with FFmpeg ourselves: faster-whisper's PyAV decoder breaks on newer PyAV releases.
+    pcm = run("ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "f32le", "-",
+              capture_output=True).stdout
+    segments, _ = model.transcribe(np.frombuffer(pcm, np.float32), word_timestamps=True)
     return [(w.word.strip(), w.start, w.end) for s in segments for w in s.words]
 
 
