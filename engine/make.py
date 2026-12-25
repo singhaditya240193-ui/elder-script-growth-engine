@@ -127,6 +127,31 @@ window.__timelines=window.__timelines||{{}};window.__timelines["short"]=tl;
 </script></body></html>"""
 
 
+def scene_html(item, words, total):
+    assert re.fullmatch(r"[a-z0-9-]+", item["scene"]), "bad scene"
+    page = (ROOT / f"engine/scenes/{item['scene']}.html").read_text()
+    return page.replace("__WORDS__", json.dumps(words).replace("<", "\\u003c")).replace("__TOTAL__", f"{total:.3f}")
+
+
+def check_motion(video, total):
+    """Fail if the picture does not change between sampled moments."""
+    import numpy as np
+    frames = [np.frombuffer(run("ffmpeg", "-v", "error", "-ss", f"{total * k / 8:.2f}", "-i", video,
+              "-frames:v", "1", "-vf", "scale=54:96,format=gray", "-f", "rawvideo", "-",
+              capture_output=True).stdout, np.uint8).astype(float) for k in range(1, 8)]
+    diffs = [float(np.abs(a - b).mean()) for a, b in zip(frames, frames[1:])]
+    print("motion", [round(d, 1) for d in diffs])
+    assert min(diffs) > 1.0, "QC: picture is not animating"
+
+
+def pad(total, dest):
+    """A soft original drone under the voice, synthesised here so there is nothing to license."""
+    tone = "+".join(f"sin(2*PI*{f}*t)*(0.6+0.4*sin(2*PI*{r}*t))" for f, r in
+                    ((110, 0.07), (164.81, 0.11), (220, 0.05), (261.63, 0.09)))
+    run("ffmpeg", "-y", "-f", "lavfi", "-i", f"aevalsrc=0.03*({tone}):s=48000:d={total:.3f}",
+        "-af", f"lowpass=f=900,aecho=0.8:0.7:90:0.4,afade=t=in:d=1.5,afade=t=out:st={total - 2:.3f}:d=2", dest)
+
+
 def check(video, expected):
     r = run("ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
             "-of", "json", video, capture_output=True, text=True)
@@ -157,14 +182,23 @@ def main():
     words = align(item.get("script"), transcribe(audio))
     assert words, "QC: no words detected"
 
-    (work / "index.html").write_text(build_html(item, words, total))
+    page = scene_html(item, words, total) if item.get("scene") else build_html(item, words, total)
+    (work / "index.html").write_text(page)
     shutil.copy(ROOT / "node_modules/gsap/dist/gsap.min.js", work / "gsap.min.js")
     silent, final = work / "silent.mp4", OUT / f"{item['id']}.mp4"
     run("npx", "--yes", f"hyperframes@{HF_VERSION}", "render", work, "--output", silent,
         "--quality", "high", "--fps", "30")
-    run("ffmpeg", "-y", "-i", silent, "-i", audio, "-map", "0:v", "-map", "1:a",
-        "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,apad", "-c:v", "copy", "-c:a", "aac",
-        "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}", "-movflags", "+faststart", final)
+    mix = "loudnorm=I=-14:TP=-1.5:LRA=11,apad"
+    inputs, graph = ["-i", silent, "-i", audio], f"[1:a]{mix}[a]"
+    if not item.get("audio"):  # supplied songs already carry their own music
+        pad(total, work / "pad.wav")
+        inputs += ["-i", work / "pad.wav"]
+        graph = f"[1:a]apad[v];[v][2:a]amix=inputs=2:duration=longest:normalize=0,{mix}[a]"
+    run("ffmpeg", "-y", *inputs, "-filter_complex", graph, "-map", "0:v", "-map", "[a]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{total:.3f}",
+        "-movflags", "+faststart", final)
+    if item.get("scene"):
+        check_motion(final, total)
     check(final, total)
     print("OK", final)
 
