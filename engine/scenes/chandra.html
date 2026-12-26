@@ -97,7 +97,7 @@ const starAt=i=>{const u=-Math.PI*.98+i/26*Math.PI*1.96;return [540+Math.sin(u)*
 function wives(t,a,p,love){
   night(t,'#0b0826','#2d1b55','#8a4f7d');const f=love?ease(a/1.2):0;
   for(let i=0;i<27;i++){const[x,y]=starAt(i),k=back((a-i*.07)/.4);if(k<=0||(love&&i===7))continue;
-    X.save();X.globalAlpha=1-.7*f;glow(x,y,55,'#ffd9a0',.7);X.fillStyle='#fff1cc';X.beginPath();X.arc(x,y,12*k+Math.sin(t*3+i),0,7);X.fill();X.restore();}
+    X.save();X.globalAlpha=1-.7*f;glow(x,y,55,'#ffd9a0',.7);X.fillStyle='#fff1cc';X.beginPath();X.arc(x,y,Math.max(0,12*k+Math.sin(t*3+i)),0,7);X.fill();X.restore();}
   moon(540-f*90,780,150,0);
   if(love){const x=540+260*(2-f)*.5+40,y=760;glow(x,y,260,'#ff8fa8',.8*f);sheet(circle(x,y,30+45*f),'#ffc2cf','#fff');
     for(let i=0;i<5;i++){const u=(t*.4+i/5)%1;X.save();X.globalAlpha=(1-u)*f;X.fillStyle='#ff9db5';X.font='60px serif';X.fillText('\u2665',600+Math.sin(u*7+i)*60,880-u*330);X.restore();}}
