@@ -32,11 +32,14 @@ jobs:
           npx hyperframes browser ensure
       - name: Render
         env:
+          WHISPER_MODEL: small
           ITEM_ID: ${{ inputs.id }}
         run: python engine/make.py "$ITEM_ID"
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: short
-          path: out/*.mp4
+          path: |
+            out/*.mp4
+            out/*.mp3
           retention-days: 7

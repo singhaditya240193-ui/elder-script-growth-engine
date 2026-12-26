@@ -1,5 +1,5 @@
 """Render one 9:16 Short: Edge TTS (or a supplied song) -> Whisper -> HyperFrames -> FFmpeg -> QC."""
-import difflib, html, json, os, random, re, shutil, subprocess, sys
+import difflib, html, json, os, random, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,14 +26,14 @@ def narrate(item, dest):
         f"--rate={item.get('rate', '+0%')}", "--text", item["script"], "--write-media", dest)
 
 
-def transcribe(path):
+def transcribe(path, language=None):
     from faster_whisper import WhisperModel
     model = WhisperModel(os.environ.get("WHISPER_MODEL", "base"), compute_type="int8")
     import numpy as np
     # Decode with FFmpeg ourselves: faster-whisper's PyAV decoder breaks on newer PyAV releases.
     pcm = run("ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "16000", "-f", "f32le", "-",
               capture_output=True).stdout
-    segments, _ = model.transcribe(np.frombuffer(pcm, np.float32), word_timestamps=True)
+    segments, _ = model.transcribe(np.frombuffer(pcm, np.float32), word_timestamps=True, language=language)
     return [(w.word.strip(), w.start, w.end) for s in segments for w in s.words]
 
 
@@ -66,6 +66,42 @@ def align(script, heard):
         else:
             i += 1
     return [(w, *t) for w, t in zip(words, times)]
+
+
+def plain(word):
+    """Letters only, with common Hindi spelling variants folded together."""
+    s = unicodedata.normalize("NFD", word.lower()).replace("\u093c", "").replace("\u0901", "\u0902")
+    return "".join(c for c in s if unicodedata.category(c)[0] in "LMN")
+
+
+def align_chars(words, heard):
+    """Time each spoken word by matching characters; tolerant of Whisper's Hindi spellings."""
+    def flatten(seq):
+        return [(c, i) for i, w in enumerate(seq) for c in plain(w)]
+    a, b = flatten(words), flatten([h[0] for h in heard])
+    sm = difflib.SequenceMatcher(a=[c for c, _ in a], b=[c for c, _ in b], autojunk=False)
+    times, hits = {}, 0
+    for i, j, n in sm.get_matching_blocks():
+        hits += n
+        for k in range(n):
+            _, start, end = heard[b[j + k][1]]
+            old = times.get(a[i + k][1], (start, end))
+            times[a[i + k][1]] = (min(old[0], start), max(old[1], end))
+    print("alignment", round(hits / max(len(a), 1), 2))
+    assert a and hits / len(a) >= 0.45, "QC: narration does not match the script"
+    out, last = [], 0.0
+    for i, w in enumerate(words):
+        if i in times:
+            start = max(times[i][0], last + 0.02)
+            end = max(times[i][1], start + 0.08)
+        else:  # unheard word: share the gap up to the next heard one
+            later = [(k, times[k][0]) for k in times if k > i]
+            k, nxt = min(later) if later else (len(words), heard[-1][2])
+            start = last + 0.02 if not out else max(out[-1][2], last + 0.02)
+            end = start + max((nxt - start) / (k - i), 0.08)
+        out.append((w, start, end))
+        last = start
+    return out
 
 
 def chunks(words, size=4):
@@ -127,10 +163,10 @@ window.__timelines=window.__timelines||{{}};window.__timelines["short"]=tl;
 </script></body></html>"""
 
 
-def scene_html(item, words, total):
+def scene_html(item, words, total, starts=()):
     assert re.fullmatch(r"[a-z0-9-]+", item["scene"]), "bad scene"
     page = (ROOT / f"engine/scenes/{item['scene']}.html").read_text()
-    return page.replace("__WORDS__", json.dumps(words).replace("<", "\\u003c")).replace("__TOTAL__", f"{total:.3f}")
+    return page.replace("__LINES__", json.dumps(list(starts))).replace("__WORDS__", json.dumps(words).replace("<", "\\u003c")).replace("__TOTAL__", f"{total:.3f}")
 
 
 def check_motion(video, total):
@@ -144,12 +180,13 @@ def check_motion(video, total):
     assert min(diffs) > 1.0, "QC: picture is not animating"
 
 
-def pad(total, dest):
+def pad(total, dest, loop=False):
     """A soft original drone under the voice, synthesised here so there is nothing to license."""
     tone = "+".join(f"sin(2*PI*{f}*t)*(0.6+0.4*sin(2*PI*{r}*t))" for f, r in
                     ((110, 0.07), (164.81, 0.11), (220, 0.05), (261.63, 0.09)))
     run("ffmpeg", "-y", "-f", "lavfi", "-i", f"aevalsrc=0.03*({tone}):s=48000:d={total:.3f}",
-        "-af", f"lowpass=f=900,aecho=0.8:0.7:90:0.4,afade=t=in:d=1.5,afade=t=out:st={total - 2:.3f}:d=2", dest)
+        "-af", "lowpass=f=900,aecho=0.8:0.7:90:0.4" + ("" if loop else
+        f",afade=t=in:d=1.5,afade=t=out:st={total - 2:.3f}:d=2"), dest)
 
 
 def check(video, expected):
@@ -174,15 +211,34 @@ def main():
     work = OUT / item["id"]
     work.mkdir(parents=True, exist_ok=True)
 
+    lines = item.get("lines")
+    starts = []
+    if lines:
+        roman, say = [], []
+        for line in lines:
+            r, d = line["roman"].split(), line["say"].split()
+            assert len(r) == len(d), f"word count differs: {line['roman']}"
+            starts.append(len(say))
+            roman += r
+            say += d
+        item = {**item, "script": " ".join(say)}
     audio = work / "voice.wav"
     raw = work / ("raw.wav" if item.get("audio") else "raw.mp3")
     narrate(item, raw)
     run("ffmpeg", "-y", "-i", raw, "-ar", "48000", audio)
-    total = duration(audio) + 0.6
-    words = align(item.get("script"), transcribe(audio))
+    if item.get("alt_voice"):  # second voice to compare by ear
+        narrate({**item, "voice": item["alt_voice"]}, OUT / f"{item['id']}-alternate-voice.mp3")
+    if lines:
+        timed = align_chars(say, transcribe(audio, "hi"))
+        words = [(r, t[1], t[2]) for r, t in zip(roman, timed)]
+    else:
+        words = align(item.get("script"), transcribe(audio))
     assert words, "QC: no words detected"
+    total = duration(audio) + 0.6
+    if item.get("loop"):  # cut tight so the last word runs into the first
+        total = min(duration(audio), words[-1][2] + 0.3)
 
-    page = scene_html(item, words, total) if item.get("scene") else build_html(item, words, total)
+    page = scene_html(item, words, total, starts) if item.get("scene") else build_html(item, words, total)
     (work / "index.html").write_text(page)
     shutil.copy(ROOT / "node_modules/gsap/dist/gsap.min.js", work / "gsap.min.js")
     silent, final = work / "silent.mp4", OUT / f"{item['id']}.mp4"
@@ -191,7 +247,7 @@ def main():
     mix = "loudnorm=I=-14:TP=-1.5:LRA=11,apad"
     inputs, graph = ["-i", silent, "-i", audio], f"[1:a]{mix}[a]"
     if not item.get("audio"):  # supplied songs already carry their own music
-        pad(total, work / "pad.wav")
+        pad(total, work / "pad.wav", item.get("loop", False))
         inputs += ["-i", work / "pad.wav"]
         graph = f"[1:a]apad[v];[v][2:a]amix=inputs=2:duration=longest:normalize=0,{mix}[a]"
     run("ffmpeg", "-y", *inputs, "-filter_complex", graph, "-map", "0:v", "-map", "[a]",

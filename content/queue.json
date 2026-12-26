@@ -1,17 +1,72 @@
 [
-  {
-    "id": "gods-of-the-week",
-    "hook": "You say a god's name every week",
-    "scene": "weekdays",
-    "voice": "en-GB-RyanNeural",
-    "rate": "-4%",
-    "script": "You say a god's name every week, and you never notice. Tuesday is Tiw, the Norse Tyr, who gave his hand to bind a wolf. Wednesday is Woden, known as Odin, who traded an eye for wisdom. Thursday is Thor, hammer raised in the storm. Friday honours Frigg, queen of the gods. Most of us stopped praying to them. We never stopped saying their names. So tell me, which day are you?"
-  },
-  {
-    "id": "test-lantern",
-    "hook": "The lantern that refused to shine",
-    "script": "An old lantern waited on a shelf, sure that it was too small to matter. Then one night the whole village went dark. A child lifted it down and lit the wick. It could not light the valley. It only lit the next step. And one step at a time, everyone walked home.",
-    "voice": "en-IN-PrabhatNeural",
-    "rate": "-5%"
-  }
+ {
+  "id": "shiv-chandra",
+  "hook": "Chaand ghatta kyun hai?",
+  "scene": "chandra",
+  "loop": true,
+  "voice": "hi-IN-MadhurNeural",
+  "alt_voice": "hi-IN-SwaraNeural",
+  "rate": "+4%",
+  "lines": [
+   {
+    "roman": "Aaj raat chaand ko dekhna.",
+    "say": "आज रात चाँद को देखना।"
+   },
+   {
+    "roman": "Woh har mahine ghatta kyun hai?",
+    "say": "वो हर महीने घटता क्यों है?"
+   },
+   {
+    "roman": "Shiv Puran ki katha kehti hai, Chandra ka vivaah Daksh ki sattaais betiyon se hua.",
+    "say": "शिव पुराण की कथा कहती है, चंद्र का विवाह दक्ष की सत्ताईस बेटियों से हुआ।"
+   },
+   {
+    "roman": "Lekin unka dil sirf Rohini ke paas tha.",
+    "say": "लेकिन उनका दिल सिर्फ़ रोहिणी के पास था।"
+   },
+   {
+    "roman": "Naaraaz Daksh ne shraap diya: tumhara tej khatam ho jaayega.",
+    "say": "नाराज़ दक्ष ने श्राप दिया: तुम्हारा तेज ख़त्म हो जाएगा।"
+   },
+   {
+    "roman": "Chaand bujhne laga. Tab woh Prabhas pahunche aur Shiv ko pukaara.",
+    "say": "चाँद बुझने लगा। तब वो प्रभास पहुँचे और शिव को पुकारा।"
+   },
+   {
+    "roman": "Mahadev ne unhe apne sir par jagah di.",
+    "say": "महादेव ने उन्हें अपने सिर पर जगह दी।"
+   },
+   {
+    "roman": "Shraap mita nahi, par badal gaya. Pandrah din ghatna, pandrah din badhna.",
+    "say": "श्राप मिटा नहीं, पर बदल गया। पंद्रह दिन घटना, पंद्रह दिन बढ़ना।"
+   },
+   {
+    "roman": "Seekh? Girna ant nahi hota.",
+    "say": "सीख? गिरना अंत नहीं होता।"
+   },
+   {
+    "roman": "Aap abhi kis phase mein ho, ghatne ya badhne wale? Comment karo.",
+    "say": "आप अभी किस phase में हो, घटने या बढ़ने वाले? Comment करो।"
+   },
+   {
+    "roman": "Aisi kathaon ke liye follow karo. Aur yeh mehsoos karna ho, toh",
+    "say": "ऐसी कथाओं के लिए follow करो। और ये महसूस करना हो, तो"
+   }
+  ]
+ },
+ {
+  "id": "gods-of-the-week",
+  "hook": "You say a god's name every week",
+  "scene": "weekdays",
+  "voice": "en-GB-RyanNeural",
+  "rate": "-4%",
+  "script": "You say a god's name every week, and you never notice. Tuesday is Tiw, the Norse Tyr, who gave his hand to bind a wolf. Wednesday is Woden, known as Odin, who traded an eye for wisdom. Thursday is Thor, hammer raised in the storm. Friday honours Frigg, queen of the gods. Most of us stopped praying to them. We never stopped saying their names. So tell me, which day are you?"
+ },
+ {
+  "id": "test-lantern",
+  "hook": "The lantern that refused to shine",
+  "script": "An old lantern waited on a shelf, sure that it was too small to matter. Then one night the whole village went dark. A child lifted it down and lit the wick. It could not light the valley. It only lit the next step. And one step at a time, everyone walked home.",
+  "voice": "en-IN-PrabhatNeural",
+  "rate": "-5%"
+ }
 ]
