@@ -15,7 +15,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +34,7 @@ jobs:
         env:
           WHISPER_MODEL: small
           ITEM_ID: ${{ inputs.id }}
-        run: python engine/make.py "$ITEM_ID"
+        run: for id in ${ITEM_ID:-hanuman-shakti ganga-jata}; do python engine/make.py "$id"; done
       - uses: actions/upload-artifact@v4
         if: success()
         with:

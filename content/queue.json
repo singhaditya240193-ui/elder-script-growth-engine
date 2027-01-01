@@ -1,5 +1,109 @@
 [
  {
+  "id": "hanuman-shakti",
+  "hook": "Hanuman shakti kyun bhool gaye?",
+  "scene": "hanuman",
+  "loop": true,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+4%",
+  "lines": [
+   {
+    "roman": "Hanuman ji apni hi shakti bhool gaye the.",
+    "say": "हनुमान जी अपनी ही शक्ति भूल गए थे।"
+   },
+   {
+    "roman": "Par kyun?",
+    "say": "पर क्यों?"
+   },
+   {
+    "roman": "Valmiki Ramayana ke anusaar, bachpan mein woh rishiyon ke aashram mein khoob shararat karte the.",
+    "say": "वाल्मीकि रामायण के अनुसार, बचपन में वो ऋषियों के आश्रम में खूब शरारत करते थे।"
+   },
+   {
+    "roman": "Tab rishiyon ne shraap diya: tum apna bal bhool jaaoge, jab tak koi yaad na dilaaye.",
+    "say": "तब ऋषियों ने श्राप दिया: तुम अपना बल भूल जाओगे, जब तक कोई याद न दिलाए।"
+   },
+   {
+    "roman": "Saalon baad Sita ki khoj mein, saamne tha vishaal samundar.",
+    "say": "सालों बाद सीता की खोज में, सामने था विशाल समुंदर।"
+   },
+   {
+    "roman": "Sab soch mein the, aur Hanuman chup baithe the.",
+    "say": "सब सोच में थे, और हनुमान चुप बैठे थे।"
+   },
+   {
+    "roman": "Tab Jambavan bole: yaad karo, tum Pavanputra ho!",
+    "say": "तब जाम्बवान बोले: याद करो, तुम पवनपुत्र हो!"
+   },
+   {
+    "roman": "Aur Hanuman vishaal ho gaye. Ek chhalaang, aur samundar paar.",
+    "say": "और हनुमान विशाल हो गए। एक छलांग, और समुंदर पार।"
+   },
+   {
+    "roman": "Seekh? Kabhi kabhi taakat khoti nahi, bas yaad dilani padti hai.",
+    "say": "सीख? कभी कभी ताक़त खोती नहीं, बस याद दिलानी पड़ती है।"
+   },
+   {
+    "roman": "Aapko aapki shakti kisne yaad dilaayi? Comment karo.",
+    "say": "आपको आपकी शक्ति किसने याद दिलाई? Comment करो।"
+   },
+   {
+    "roman": "Follow karo. Kyunki aap bhi shayad bhool gaye ho, jaise",
+    "say": "Follow करो। क्योंकि आप भी शायद भूल गए हो, जैसे"
+   }
+  ]
+ },
+ {
+  "id": "ganga-jata",
+  "hook": "Ganga ko Shiv ne kyun roka?",
+  "scene": "ganga",
+  "loop": true,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+4%",
+  "lines": [
+   {
+    "roman": "Ganga ko Shiv ne apni jataon mein kyun roka?",
+    "say": "गंगा को शिव ने अपनी जटाओं में क्यों रोका?"
+   },
+   {
+    "roman": "Valmiki Ramayana ke anusaar, raja Bhagirath ko apne purvajon ki mukti chahiye thi.",
+    "say": "वाल्मीकि रामायण के अनुसार, राजा भगीरथ को अपने पूर्वजों की मुक्ति चाहिए थी।"
+   },
+   {
+    "roman": "Unhone kathin tapasya ki, aur Ganga swarg se utarne ko taiyaar hui.",
+    "say": "उन्होंने कठिन तपस्या की, और गंगा स्वर्ग से उतरने को तैयार हुईं।"
+   },
+   {
+    "roman": "Par unka veg dharti nahi seh sakti thi. Sirf Shiv use thaam sakte the.",
+    "say": "पर उनका वेग धरती नहीं सह सकती थी। सिर्फ़ शिव उसे थाम सकते थे।"
+   },
+   {
+    "roman": "Ganga ko ahankaar hua: main Shiv ko bhi baha le jaaungi.",
+    "say": "गंगा को अहंकार हुआ: मैं शिव को भी बहा ले जाऊँगी।"
+   },
+   {
+    "roman": "Mahadev ne poori nadi ko apni jataon mein kaid kar liya.",
+    "say": "महादेव ने पूरी नदी को अपनी जटाओं में क़ैद कर लिया।"
+   },
+   {
+    "roman": "Bhagirath ne phir tapasya ki. Tab Shiv ne Ganga ko dheere se chhoda.",
+    "say": "भगीरथ ने फिर तपस्या की। तब शिव ने गंगा को धीरे से छोड़ा।"
+   },
+   {
+    "roman": "Seekh? Shakti ko disha mile, tabhi woh jeevan deti hai.",
+    "say": "सीख? शक्ति को दिशा मिले, तभी वो जीवन देती है।"
+   },
+   {
+    "roman": "Aapki energy kis disha mein beh rahi hai? Comment karo.",
+    "say": "आपकी energy किस दिशा में बह रही है? Comment करो।"
+   },
+   {
+    "roman": "Follow karo, aur khud se poochho ki aakhir",
+    "say": "Follow करो, और खुद से पूछो कि आख़िर"
+   }
+  ]
+ },
+ {
   "id": "shiv-chandra",
   "hook": "Chaand ghatta kyun hai?",
   "scene": "chandra",
