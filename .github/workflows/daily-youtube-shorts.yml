@@ -1,181 +1,107 @@
-
-name: Daily YouTube Shorts Publish
+name: Render Short (no publishing)
 
 on:
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Select operation"
-        required: true
-        type: choice
-        options:
-          - verify_oauth
+      id:
+        description: "Item id from content/queue.json (blank = hanuman-shakti ganga-jata)"
+        required: false
+  push:
+    branches: [engine-v1]
+
+permissions:
+  contents: read
 
 jobs:
-  verify-youtube:
+  render:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
     steps:
-      - name: Verify YouTube OAuth
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts faster-whisper google-api-python-client google-auth-oauthlib
+          npm install --no-save gsap@3 hyperframes@0.9.70
+          npx hyperframes browser ensure
+      - name: Render
+        env:
+          WHISPER_MODEL: small
+          ITEM_ID: ${{ inputs.id }}
+        run: for id in ${ITEM_ID:-hanuman-shakti ganga-jata}; do python engine/make.py "$id"; done
+      - name: Upload MP4s directly to YouTube
+        if: success()
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-
         run: |
           python - <<'PY'
-          import os
-          import sys
-          import json
-          import urllib.parse
-          import urllib.request
-          import urllib.error
+          import os, glob
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
 
-          print("Starting YouTube OAuth diagnostics...")
-
-          # STEP 1: Read credentials
-          client_id = os.environ.get("YT_CLIENT_ID", "").strip()
-          client_secret = os.environ.get("YT_CLIENT_SECRET", "").strip()
-          refresh_token = os.environ.get("YT_REFRESH_TOKEN", "").strip()
-
-          if not client_id or not client_secret or not refresh_token:
-              print("ERROR: One or more GitHub secrets are missing.")
-              sys.exit(1)
-
-          print("All three GitHub secrets detected.")
-
-          # STEP 2: Diagnose Client ID structure
-          prefix = client_id.split("-", 1)[0]
-
-          print("Client ID length:", len(client_id))
-          print("Client ID starts with digits:", prefix.isdigit())
-          print(
-              "Client ID has expected suffix:",
-              client_id.endswith(".apps.googleusercontent.com")
-          )
-          print(
-              "Client ID contains whitespace:",
-              any(character.isspace() for character in client_id)
-          )
-          print("Client ID is ASCII:", client_id.isascii())
-          print("Client ID hyphen count:", client_id.count("-"))
-
-          print("Client Secret length:", len(client_secret))
-          print("Refresh Token length:", len(refresh_token))
-
-          # STEP 3: Exchange refresh token
-          token_url = "https://oauth2.googleapis.com/token"
-
-          payload = urllib.parse.urlencode({
-              "client_id": client_id,
-              "client_secret": client_secret,
-              "refresh_token": refresh_token,
-              "grant_type": "refresh_token"
-          }).encode("utf-8")
-
-          token_request = urllib.request.Request(
-              token_url,
-              data=payload,
-              headers={
-                  "Content-Type": "application/x-www-form-urlencoded"
+          SCHEDULE = {
+              "ganga-jata": {
+                  "title": "Ganga ko Shiv ne apni jataon mein kyun roka? #shorts #mahadev #elder_script",
+                  "description": "Valmiki Ramayana ke anusaar, jab Bhagirath ki tapasya se Ganga dharti par aayi, toh sirf Mahadev hi unka veg thaam sakte the. Seekh? Shakti ko disha mile, tabhi woh jeevan deti hai.\n\n#ElderScript #Shorts #Ganga #Shiv #Mahadev #Mythology",
+                  "publish_at": "2027-01-02T14:30:00Z",  # 8:00 PM IST today
               },
-              method="POST"
+              "hanuman-shakti": {
+                  "title": "Hanuman ji apni shakti kyun bhool gaye? #shorts #hanuman #elder_script",
+                  "description": "Valmiki Ramayana ke anusaar, bachpan mein rishiyon ke shraap ki wajah se Hanuman ji apna bal bhool gaye the—jab tak Jambavan ne yaad nahi dilaya. Seekh? Taakat khoti nahi, bas yaad dilani padti hai.\n\n#ElderScript #Shorts #Hanuman #Ramayana #Mythology",
+                  "publish_at": "2027-01-03T14:30:00Z",  # 8:00 PM IST tomorrow
+              },
+          }
+
+          creds = Credentials(
+              None,
+              refresh_token=os.environ["YT_REFRESH_TOKEN"],
+              token_uri="https://oauth2.googleapis.com/token",
+              client_id=os.environ["YT_CLIENT_ID"],
+              client_secret=os.environ["YT_CLIENT_SECRET"],
+              scopes=["https://www.googleapis.com/auth/youtube.upload"],
           )
+          youtube = build("youtube", "v3", credentials=creds)
 
-          try:
-              with urllib.request.urlopen(
-                  token_request,
-                  timeout=30
-              ) as response:
-                  token_data = json.loads(
-                      response.read().decode("utf-8")
-                  )
-
-          except urllib.error.HTTPError as error:
-              print("GOOGLE TOKEN EXCHANGE FAILED.")
-              print("HTTP status:", error.code)
-
-              try:
-                  error_data = json.loads(
-                      error.read().decode("utf-8")
-                  )
-
-                  print(
-                      "Google error:",
-                      error_data.get("error", "unknown")
-                  )
-
-                  print(
-                      "Description:",
-                      error_data.get(
-                          "error_description",
-                          "No description"
-                      )
-                  )
-
-              except Exception:
-                  print("Unable to parse Google error response.")
-
-              sys.exit(1)
-
-          except Exception as error:
-              print(
-                  "Unexpected error:",
-                  type(error).__name__
-              )
-              sys.exit(1)
-
-          access_token = token_data.get("access_token")
-
-          if not access_token:
-              print("ERROR: No access token returned.")
-              sys.exit(1)
-
-          print("GOOGLE OAUTH REFRESH SUCCESSFUL.")
-
-          # STEP 4: Verify YouTube channel
-          api_url = (
-              "https://www.googleapis.com/youtube/v3/channels"
-              "?part=snippet&mine=true"
-          )
-
-          api_request = urllib.request.Request(
-              api_url,
-              headers={
-                  "Authorization": "Bearer " + access_token
+          for path in sorted(glob.glob("out/*.mp4")):
+              stem = os.path.splitext(os.path.basename(path))[0]
+              meta = SCHEDULE.get(stem, {
+                  "title": f"{stem} #shorts",
+                  "description": "Elder Script Shorts. #ElderScript #Shorts",
+                  "publish_at": "",
+              })
+              status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+              if meta["publish_at"]:
+                  status["publishAt"] = meta["publish_at"]
+              body = {
+                  "snippet": {
+                      "title": meta["title"],
+                      "description": meta["description"],
+                      "categoryId": "27",
+                  },
+                  "status": status,
               }
-          )
-
-          try:
-              with urllib.request.urlopen(
-                  api_request,
-                  timeout=30
-              ) as response:
-                  channel_data = json.loads(
-                      response.read().decode("utf-8")
-                  )
-
-          except urllib.error.HTTPError as error:
-              print("YOUTUBE API VERIFICATION FAILED.")
-              print("HTTP status:", error.code)
-              print(error.read().decode("utf-8")[:1000])
-              sys.exit(1)
-
-          channels = channel_data.get("items", [])
-
-          if not channels:
-              print("No YouTube channel found.")
-              sys.exit(1)
-
-          for channel in channels:
-              print(
-                  "Authenticated channel:",
-                  channel["snippet"]["title"]
-              )
-              print("Channel ID:", channel["id"])
-
-          print("================================")
-          print("YOUTUBE OAUTH VERIFICATION SUCCESSFUL")
-          print("================================")
-
+              print(f"Uploading {path} -> {meta['title']}")
+              media = MediaFileUpload(path, mimetype="video/mp4", resumable=True)
+              req = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+              resp = None
+              while resp is None:
+                  _, resp = req.next_chunk()
+              print(f"Uploaded {stem}: https://youtube.com/shorts/{resp['id']}")
           PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: short
+          path: |
+            out/*.mp4
+            out/*.mp3
+          retention-days: 7
