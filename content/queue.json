@@ -172,5 +172,73 @@
   "script": "An old lantern waited on a shelf, sure that it was too small to matter. Then one night the whole village went dark. A child lifted it down and lit the wick. It could not light the valley. It only lit the next step. And one step at a time, everyone walked home.",
   "voice": "en-IN-PrabhatNeural",
   "rate": "-5%"
+ },
+ {
+  "id": "ganesh-gaj-mukh",
+  "hook": "Ganesh ka gaj-mukh kyun?",
+  "scene": "ganesh",
+  "loop": true,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+4%",
+  "lines": [
+   {
+    "roman": "Ek baar socho: Shiva ne Ganesh ke liye elephant ka hi sir kyun chuna?",
+    "say": "एक बार सोचो: शिव ने गणेश के लिए हाथी का ही सिर क्यों चुना?"
+   },
+   {
+    "roman": "Shiva Purana ki katha hum sab jaante hain. Parvati ka putr, Shiva ka krodh, aur phir punarjanm.",
+    "say": "शिव पुराण की कथा हम सब जानते हैं। पार्वती का पुत्र, शिव का क्रोध, और फिर पुनर्जन्म।"
+   },
+   {
+    "roman": "Par rishiyon ne isse chamatkar se zyada ek signal kaha. Pehla signal hai bada mastishk, yaani gehri soch aur long-term memory.",
+    "say": "पर ऋषियों ने इसे चमत्कार से ज़्यादा एक सिग्नल कहा। पहला सिग्नल है बड़ा मस्तिष्क, यानी गहरी सोच और long-term memory।"
+   },
+   {
+    "roman": "Doosra signal: bade kaan aur chhota munh. Suno sabki, samjho gehraai se, par bolo sirf zaroori.",
+    "say": "दूसरा सिग्नल: बड़े कान और छोटा मुँह। सुनो सबकी, समझो गहराई से, पर बोलो सिर्फ़ ज़रूरी।"
+   },
+   {
+    "roman": "Teesra signal: chhoti tezi wali aankhein, matlab laser focus. Aur soond? Woh ped ukhaad de, aur sooi bhi utha le.",
+    "say": "तीसरा सिग्नल: छोटी तेज़ आँखें, मतलब laser focus। और सूंड? वो पेड़ उखाड़ दे, और सुई भी उठा ले।"
+   },
+   {
+    "roman": "Seekh? Power aur sensitivity saath reh sakte hain. Follow karo, kyunki agli baar jab Ganesh ko dekhoge, toh",
+    "say": "सीख? पावर और sensitivity साथ रह सकते हैं। Follow करो, क्योंकि अगली बार जब गणेश को देखोगे, तो"
+   }
+  ]
+ },
+ {
+  "id": "samudra-manthan-vish",
+  "hook": "Amrit se pehle vish kyun?",
+  "scene": "manthan",
+  "loop": true,
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+4%",
+  "lines": [
+   {
+    "roman": "Amrit paane ke liye poora samundar mantha, par sabse pehle zeher kyun nikla?",
+    "say": "अमृत पाने के लिए पूरा समुंदर मंथा, पर सबसे पहले ज़हर क्यों निकला?"
+   },
+   {
+    "roman": "Jab Devas aur Asuras ne Mandara parvat ko ghumaaya, toh gehraai mein dabi saari energy upar aane lagi.",
+    "say": "जब देवों और असुरों ने मंदरा पर्वत को घुमाया, तो गहराई में दबी सारी energy ऊपर आने लगी।"
+   },
+   {
+    "roman": "Pehle upar gehra kachra aata hai: Halahala. Woh zeher jo sab kuch jala sakta tha.",
+    "say": "पहले ऊपर गहरा कचरा आता है: हलाहल। वो ज़हर जो सब कुछ जला सकता था।"
+   },
+   {
+    "roman": "Sab bhaag gaye. Sirf Shiv ruke, kyunki asli badlaav se pehle sabse kathin sach saamne aata hai.",
+    "say": "सब भाग गए। सिर्फ़ शिव रुके, क्योंकि असली बदलाव से पहले सबसे कठिन सच सामने आता है।"
+   },
+   {
+    "roman": "Shiv ne zeher ko pet mein nahi utaara, gale mein roka. Na nigla, na kisi aur par ugaala. Tabhi woh Neelkanth bane.",
+    "say": "शिव ने ज़हर को पेट में नहीं उतारा, गले में रोका। न निगला, न किसी और पर उगला। तभी वो नीलकंठ बने।"
+   },
+   {
+    "roman": "Amrit hamesha pressure ke baad aata hai. Follow karo, agar aapne bhi kabhi socha hai ki",
+    "say": "अमृत हमेशा pressure के बाद आता है। Follow करो, अगर आपने भी कभी सोचा है कि"
+   }
+  ]
  }
 ]
